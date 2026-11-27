@@ -8,7 +8,7 @@ build_hourly_table <- function(df) {
       hr_disp   = .data$hr_txt,
       pm25_disp = trunc_1dp(.data$raw_clean),
       cat_disp  = dplyr::case_when(
-        as.character(.data$pm25_cat_1hr) == "USG" ~ "Unhealthy for Sensitive Groups",
+        as.character(.data$pm25_cat_1hr) == "USG" ~ "Unhealthy for Sens. Groups",
         TRUE                                      ~ as.character(.data$pm25_cat_1hr)
       )
     )
@@ -30,10 +30,11 @@ build_hourly_table <- function(df) {
         na     = "-"
       ),
       cat_disp  = reactable::colDef(
-        name = "Health Category",
+        name = "",
+        maxWidth = 180,
         cell = function(value) {
           if (is.na(value) || !nzchar(value)) return("-")
-          pal_key <- if (value == "Unhealthy for Sensitive Groups") "USG" else value
+          pal_key <- if (value == "Unhealthy for Sens. Groups") "USG" else value
           dot_col <- pm25_cat_colors(pal_key)$bg
           htmltools::div(
             class = "d-flex align-items-center gap-2",

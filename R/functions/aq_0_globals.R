@@ -6,7 +6,23 @@
 
 
 trunc_1dp <- function(x) {
-  dplyr::if_else(is.na(x), NA_real_, floor((x + 1e-9) * 10) / 10)
+  floor((x + 1e-9) * 10) / 10
+}
+
+#----------------------------------------------------------------------------#
+#----------------------------------------------------------------------------#
+#' Default Regulatory Month (Oct–Feb; falls back to Feb off-season)
+default_reg_month <- function(date = lubridate::today("America/Denver")) {
+  mo <- as.character(lubridate::month(date))
+  if (mo %in% c("10", "11", "12", "1", "2")) mo else "2"
+}
+
+#----------------------------------------------------------------------------#
+#----------------------------------------------------------------------------#
+
+default_reg_month <- function(date = lubridate::today("America/Denver")) {
+  mo <- as.character(lubridate::month(date))
+  if (mo %in% c("10", "11", "12", "1", "2")) mo else "2"
 }
 
 #----------------------------------------------------------------------------#
@@ -64,7 +80,7 @@ qa_status_badge <- function(value) {
     "Substituted" = "background:#e8eef7; color:#395D9C;",
     "Flagged"     = "background:#fdecea; color:#b42318;",
     "Partial"     = "background:#fef4e5; color:#9a5b13;",
-    "background:#e6f6f4; color:#1c6b66;"
+    "background:#e6f6f4; color:#010e1e;"
   )
   htmltools::span(
     value,
@@ -89,5 +105,69 @@ pm25_cat_badge <- function(value) {
     )
   )
 }
+
+
+#----------------------------------------------------------------------------#
+#----------------------------------------------------------------------------#
+
+
+#' Single-Metric KPI Card (Used for Hourly Latest & Rolling 8-hr)
+aq_kpi_card <- function(label, value_txt, sub_txt, bg = "#f3f4f6", fg = "#000000") {
+  htmltools::div(
+    class = "aq-kpi-card p-3 rounded-2",
+    style = sprintf("background-color:%s; color:%s;", bg, fg),
+    htmltools::div(class = "aq-kpi-label text-uppercase small fw-semibold", label),
+    htmltools::div(class = "aq-kpi-value fs-2 fw-bold my-1", value_txt),
+    htmltools::div(class = "aq-kpi-sub small opacity-75", sub_txt)
+  )
+}
+
+#----------------------------------------------------------------------------#
+#----------------------------------------------------------------------------#
+#' Dual-Metric Window Card (Used for Daily 9 AM and 4 PM 4hr/8hr Cards)
+aq_window_card <- function(heading, val_4hr, val_8hr) {
+  fmt_val <- function(x) if (is.null(x) || is.na(x)) "-" else sprintf("%.1f", x)
+  
+  htmltools::div(
+    class = "aq-window-card p-3 rounded-2 bg-light",
+    htmltools::div(class = "text-center fw-bold mb-2", heading),
+    htmltools::div(
+      class = "row g-2",
+      htmltools::div(
+        class = "col-6",
+        htmltools::div(
+          class = "bg-white rounded-1 p-2 text-center border",
+          htmltools::div(class = "small text-muted fw-semibold", "4HR AVG"),
+          htmltools::div(class = "fs-4 fw-bold", fmt_val(val_4hr))
+        )
+      ),
+      htmltools::div(
+        class = "col-6",
+        htmltools::div(
+          class = "bg-white rounded-1 p-2 text-center border",
+          htmltools::div(class = "small text-muted fw-semibold", "8HR AVG"),
+          htmltools::div(class = "fs-4 fw-bold", fmt_val(val_8hr))
+        )
+      )
+    )
+  )
+}
+
+
+#----------------------------------------------------------------------------#
+#----------------------------------------------------------------------------#
+
+#' Download Link Styled for the Offcanvas Drawer
+aq_download_item <- function(output_id, label) {
+  shiny::downloadLink(
+    outputId = output_id,
+    class    = "aq-dl-item",
+    label    = htmltools::tagList(
+      bsicons::bs_icon("download", size = "1rem"),
+      htmltools::span(label)
+    )
+  )
+}
+
 #----------------------------------------------------------------------------#
 #----------------------------------------------------------------------------#

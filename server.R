@@ -98,7 +98,7 @@ aq_hourly_combined <- reactive({
     ) %>%
       dplyr::arrange(.data$date_mt, is.na(.data$raw_clean), .data$.src) %>%
       dplyr::distinct(.data$date_mt, .keep_all = TRUE) %>%
-      dplyr::select(-.data$.src) %>%
+      dplyr::select(-".src") %>%
       dplyr::arrange(.data$date_mt)
 })
   
@@ -121,15 +121,16 @@ aq_last_hour <- reactive({
   
 
 
-output$top_status_bar <- renderUI({
+output$top_date_bar <- renderUI({
     today_txt <- toupper(format(lubridate::today(tzone = "America/Denver"), "%b %d"))
     last_row  <- aq_last_hour()
     last_txt  <- if (is.null(last_row)) "UNAVAILABLE" else toupper(last_row$hr_txt[1])
     
     htmltools::tagList(
-      sprintf("TODAY: %s", today_txt),
-      htmltools::span(class = "mx-2 text-muted", "|"),
-      sprintf("LAST RECORDED: %s", last_txt)
+      htmltools::span(class = "mx-1 text-muted fw-normal", "Last Record: "),
+      htmltools::span(class = "mx-1 text-muted", today_txt),
+      htmltools::span(class = "mx-1 text-muted", "|"),
+      htmltools::span(class = "mx-2 fw-bold", last_txt)
     )
 })
 
@@ -250,7 +251,11 @@ output$hourly_table <- renderReactable({
 output$hourly_pm25_plot <- renderPlotly({
     df <- filt_aq_hourly()
     req(df, nrow(df) > 0L)
-    build_hourly_plotly(df, show_rangeslider = FALSE)
+    build_hourly_plotly(
+        df, 
+        show_rangeslider = FALSE, 
+        title = "Hourly PM2.5 (\u00b5g/m\u00b3)"
+      )
 })
   
 
@@ -289,12 +294,15 @@ output$download_hourly_csv <- downloadHandler(
 
 
 SEASON_MONTHS <- c("10", "11", "12", "1", "2")
-# Sync "ALL MONTHS" switch <-> month checkboxes
 
+
+# Sync "ALL MONTHS" switch <-> month checkboxes
 observeEvent(input$daily_all_months, {
-    if (isTRUE(input$daily_all_months)) {
-      updateCheckboxGroupInput(session, "daily_months", selected = SEASON_MONTHS)
-    }
+  if (isTRUE(input$daily_all_months)) {
+    updateCheckboxGroupInput(session, "daily_months", selected = SEASON_MONTHS)
+  } else if (setequal(input$daily_months %||% character(0), SEASON_MONTHS)) {
+    updateCheckboxGroupInput(session, "daily_months", selected = default_reg_month())
+  }
 }, ignoreInit = TRUE)
   
 
@@ -400,7 +408,7 @@ output$daily_24hr_plot <- renderPlotly({
 #
 # DOWNLOADS
 # 
-#--- DAILY CSV --------------------------------#
+#--- DAILY CSV ----------------------------------------------------------------#
 
 output$download_daily_csv <- downloadHandler(
     filename = function() {
@@ -422,23 +430,31 @@ output$download_daily_csv <- downloadHandler(
 
 
 
-# Placeholder until DEQ monthly Excel/ZIP builder is wired up
+#--- DEQ Monthly Report -------------------------------------------------------#
 
 output$download_deq_reports <- downloadHandler(
-    filename = function() {
-      sprintf(
-        "%s_helena_deq_monthly_report.csv",
-        format(lubridate::today(tzone = "America/Denver"), "%Y-%m-%d")
-      )
-    },
-    content = function(file) {
-      out_daily <- prep_aq_csv(
-        df         = filt_aq_daily(),
-        type       = "daily",
-        include_qa = isTRUE(input$daily_include_qa)
-      )
-      utils::write.csv(out_daily, file, row.names = FALSE, na = "")
+  filename = function() {
+    season_tag <- gsub("\\s+", "", input$daily_season %||% "season")
+    sprintf(
+      "%s_helena_deq_monthly_log_%s.xlsx",
+      format(lubridate::today(tzone = "America/Denver"), "%Y-%m-%d"),
+      season_tag
+    )
+  },
+  content = function(file) {
+    sel_months <- input$daily_months
+    if (is.null(sel_months) || length(sel_months) == 0L) {
+      sel_months <- SEASON_MONTHS
     }
+    
+    build_deq_monthly_xlsx(
+      df         = filt_aq_daily(),
+      file       = file,
+      season     = input$daily_season,
+      months     = sel_months,
+      include_qa = isTRUE(input$daily_include_qa)
+    )
+  }
 )
   
 

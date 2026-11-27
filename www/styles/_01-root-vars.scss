@@ -1,0 +1,33 @@
+:root {
+  /* Layout & Fluid Spacing */
+  --aq-max-width:       1440px;
+  --aq-page-pad-x:      clamp(1rem, 3vw, 2.5rem);
+  --aq-section-gap:     clamp(1.75rem, 4vw, 3rem);
+  --aq-card-pad:        clamp(1rem, 2.5vw, 1.75rem);
+  --aq-stack-gap:       clamp(1rem, 2vw, 1.5rem);
+  --aq-radius:          6px;
+
+  /* Fluid Brand / Header Scales */
+  --aq-logo-h:          clamp(42px, 5vw, 54px);
+  --aq-brand-gap:       clamp(0.75rem, 4vw, 3.5rem);
+  --aq-fs-kicker:       clamp(0.88rem, 1.4vw, 1.05rem);
+  --aq-fs-brand:        clamp(1.08rem, 1.8vw, 1.3rem);
+
+  /* Surfaces & Palette */
+  --aq-banner-bg:       #010e1e;
+  --aq-banner-bg-lt:    #f6f5f0;
+  --aq-header-bg:       #010e1e;
+  --aq-pill-bg:         #010e1e;
+  --aq-pill-border:     rgba(255, 255, 255, 0.25);
+  --aq-pill-hover:      #f6f5f0;
+  --aq-menu-bg:         #f6f5f0;
+  --aq-menu-hover:      #e3e1d7;
+  --aq-surface-muted:   #f3f4f6;
+  --aq-border-subtle:   #dee2e6;
+  --aq-accent-blue:     #0d4f92;
+
+  /* Text */
+  --aq-text:            #010e1e;
+  --aq-text-muted:      #5c6670;
+  --aq-text-lt:         #ffffff;
+}

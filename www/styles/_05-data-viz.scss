@@ -1,0 +1,9 @@
+/* Ready for Reactable & Plotly polish (headers, hover rows, chart card borders) */
+.aq-left-col .ReactTable {
+  font-size: 0.88rem;
+}
+
+.aq-right-col .bslib-card {
+  border-color: var(--aq-border-subtle);
+  border-radius: var(--aq-radius);
+}

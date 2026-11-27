@@ -144,12 +144,12 @@ plot_data <- df %>%
 # Breakpoint ticks + inside-left threshold labels
   
   break_defs <- tibble::tribble(
-    ~val,   ~tick_lbl,          ~txt,    ~key,
-    9.1,  "Moderate",         "9.1",   "Moderate",
-    35.5,  "Unhealthy-Sens.",  "35.5",  "USG",
-    55.5,  "Unhealthy",        "55.5",  "Unhealthy",
-    125.5,  "Very Unhealthy",   "125.5", "Very Unhealthy",
-    225.5,  "Hazardous",        "225.5", "Hazardous"
+    ~val,   ~tick_lbl,          ~txt,    ~key,     ~no_lbl,
+    9.1,  "Moderate",         "9.1",   "Moderate",  "-",
+    35.5,  "Unhealthy-Sens.",  "35.5",  "USG",      "-",
+    55.5,  "Unhealthy",        "55.5",  "Unhealthy",  "-",
+    125.5,  "Very Unhealthy",   "125.5", "Very Unhealthy",  "-",
+    225.5,  "Hazardous",        "225.5", "Hazardous",  "-"
   ) %>%
     dplyr::filter(.data$val < y_top)
   
@@ -206,7 +206,7 @@ p <- plotly::plot_ly() %>%
     type        = "scatter",
     mode        = "lines",
     connectgaps = FALSE,
-    line        = list(color = theme$text_color, width = line_w),
+    line        = list(color = "#000000", width = line_w),
     showlegend  = FALSE,
     hoverinfo   = "skip"
   )
@@ -260,8 +260,8 @@ p %>%
       theme            = theme,
       title            = title,
       subtitle         = subtitle,
-      x_title          = "Date & Time (MT)",
-      y_title          = "PM2.5 (\u00b5g/m\u00b3)",
+      x_title          = "",
+      y_title          = "",
       x_type           = "date",
       y_zero           = FALSE,
       y_range          = c(0, y_top),
@@ -273,7 +273,7 @@ p %>%
       xaxis = list(tickformat = "%b %d\n%I %p"),
       yaxis = list(
         tickvals = break_defs$val,
-        ticktext = break_defs$tick_lbl,
+        ticktext = break_defs$no_lbl,
         showgrid = FALSE
       ),
       annotations = annotations,
@@ -295,7 +295,12 @@ p %>%
 
 build_daily_bar_plotly <- function(df, subtitle_txt = NULL, theme = EpivalE::epi_plot_theme()) {
   bar_theme <- theme
-  bar_theme$palette <- "#1f2933" 
+  bar_theme$palette <- "#1f2933"
+  
+  hover_txt <- paste0(
+    "<b>", df$date_txt, "</b><br>",
+    "AVG PM2.5: <b>", sprintf("%.1f", df$avg_24hr), " \u00b5g/m\u00b3</b>"
+  )
   
   EpivalE::epi_plot_series(
     data         = df,
@@ -311,7 +316,15 @@ build_daily_bar_plotly <- function(df, subtitle_txt = NULL, theme = EpivalE::epi
     title        = "24-HR PM2.5 AVERAGES",
     subtitle     = subtitle_txt,
     x_title      = "",
-    y_title      = "PM2.5 (\u00b5g/m\u00b3)",
+    y_title      = "",
     theme        = bar_theme
-  )
+  ) %>%
+
+plotly::style(
+      hovertemplate = "<b>%{x|%b %d}</b><br>AVG PM2.5<br> <b>%{y:.1f} \u00b5g/m\u00b3</b><extra></extra>",
+      traces        = 1
+) %>%
+    
+plotly::style(textposition = "none") 
+  
 }

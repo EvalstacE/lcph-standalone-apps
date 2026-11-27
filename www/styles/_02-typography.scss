@@ -1,0 +1,62 @@
+/* Top status bar above the first section */
+.aq-top-date-bar {
+  padding: 0.5rem 0 1.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aq-text);
+}
+
+/* Standalone centered section title bar */
+.aq-section-banner {
+  background: var(--aq-banner-bg);
+  color: var(--aq-text-lt);
+  padding: 0.95rem 1.25rem;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--aq-radius) var(--aq-radius) 0 0;
+}
+
+/* KPI & Window card type hierarchy */
+.aq-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.aq-kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0.25rem 0;
+}
+
+.aq-kpi-sub {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.aq-window-heading {
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+  color: var(--aq-text);
+}
+
+.aq-window-sub-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--aq-text-muted);
+}
+
+.aq-window-sub-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--aq-text);
+}

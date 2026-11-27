@@ -1,46 +1,54 @@
 ui <- bslib::page_navbar(
-  id       = "main_nav",
-  title    = "Helena Air Quality Monitor",
-  theme    = bslib::bs_theme(version = 5),
-  fillable = FALSE,
-  
-  # Shared structural CSS across tabs
-  header = htmltools::tags$head(
-    htmltools::tags$style(htmltools::HTML("
-      .aq-section-bar      { background: #f2f2f2; border-radius: 4px; overflow: hidden; }
-      .aq-drawer-btn       { background: #144d8c; color: #fff; border-radius: 0; font-size: 0.8rem;
-                             font-weight: 600; letter-spacing: 0.03em; padding: 0.65rem 1rem; }
-      .aq-drawer-btn:hover { background: #0f3c6e; color: #fff; }
-      .aq-section-title    { letter-spacing: 0.08em; padding-right: 140px; }
-      .aq-dl-btn           { background: #144d8c; color: #fff; border: none; font-size: 0.8rem;
-                             font-weight: 600; letter-spacing: 0.03em; }
-      .aq-dl-btn:hover     { background: #0f3c6e; color: #fff; }
-    "))
+  id           = "main_nav",
+  window_title = "LCPH Internal App: AQ Monitor",
+  title        = htmltools::div(
+    class = "aq-brand-wrap",
+    htmltools::tags$img(
+      src   = "lcph_logo_lng_blk.png",
+      alt   = "Lewis & Clark Public Health",
+      class = "aq-brand-logo"
+    ),
+    htmltools::div(
+      class = "aq-brand-titles",
+      htmltools::span(class = "aq-brand-kicker", "INTERNAL APPLICATION"),
+      htmltools::span(class = "aq-brand-main",   "AIR QUALITY MONITORING")
+    )
   ),
   
-  # ============================================================================
-  # TAB 1: AIR QUALITY MONITOR (HOURLY + DAILY MIRRORED SECTIONS)
-  # ============================================================================
+  theme = 
+    bslib::bs_theme(version = 5) |>
+    bslib::bs_add_rules(sass::sass_file("www/styles/main.scss")),
+  
+  fillable = FALSE,
+  
+
+# ============================================================================
+# TAB 1: AIR QUALITY MONITOR (HOURLY + DAILY MIRRORED SECTIONS)
+# ============================================================================
   bslib::nav_panel(
-    title = "Air Quality Monitor",
+    title = "PM2.5 Stats",
     value = "aq_monitor",
     
     htmltools::div(
-      class = "container-fluid px-3 pb-4",
+      class = "aq-page-wrap",
       
-      # Top status bar: TODAY: NOV 27 | LAST RECORDED: 9 AM
       htmltools::div(
-        class = "text-center py-3 fs-5 fw-semibold text-uppercase",
-        shiny::uiOutput("top_status_bar", inline = TRUE)
+        class = "aq-top-date-bar text-start fs-5 fw-semibold text-uppercase",
+        shiny::uiOutput("top_date_bar", inline = TRUE)
       ),
-      
 # ------------------------------------------------------------------------
 # SECTION 1: HOURLY
 # ------------------------------------------------------------------------
-      aq_section_shell(
+
+  aq_section_shell(
         id               = "hourly",
         section_title    = "HOURLY",
-        drawer_btn_label = "CHANGE DATE RANGE",
+        drawer_btn_label = htmltools::tagList(
+          "FILTERS",
+          htmltools::span(class = "aq-pill-sep", "|"),
+          bsicons::bs_icon("download", size = "0.95rem"),
+          "DOWNLOADS"
+        ),
         drawer_title     = "HOURLY PM2.5",
         drawer_body      = htmltools::tagList(
           shiny::dateRangeInput(
@@ -48,27 +56,36 @@ ui <- bslib::page_navbar(
             label = "DATE RANGE",
             start = lubridate::today("America/Denver") - lubridate::days(2),
             end   = lubridate::today("America/Denver")
-          ),
-          htmltools::hr(),
-          bslib::input_switch(
-            "hourly_include_qa",
-            label = "Include QA/QC in CSV download",
-            value = FALSE
           )
         ),
-        left_panel = reactable::reactableOutput("hourly_table"),
-        kpi_row    = bslib::layout_columns(
-          col_widths = c(6, 6),
-          shiny::uiOutput("kpi_latest_pm25"),
-          shiny::uiOutput("kpi_rolling_8hr")
+        
+      download_menu    = htmltools::tagList(
+        bslib::input_switch(
+          "hourly_include_qa",
+          label = "INCLUDE QA/QC INFO",
+          value = FALSE
         ),
-        chart_ui   = plotly::plotlyOutput("hourly_pm25_plot", height = "340px"),
-        action_row = shiny::downloadButton(
-          "download_hourly_csv",
-          label = "HOURLY DATA .CSV",
-          class = "aq-dl-btn"
-        )
+
+        aq_download_item("download_hourly_csv", "HOURLY DATA .CSV")
       ),
+      
+      left_panel       = reactable::reactableOutput("hourly_table"),
+      
+      kpi_row          = bslib::layout_columns(
+        col_widths = c(6, 6),
+        gap        = "1.25rem",
+        shiny::uiOutput("kpi_latest_pm25"),
+        shiny::uiOutput("kpi_rolling_8hr")
+      ),
+      
+      chart_ui = bslib::card(
+        full_screen = TRUE,
+        height      = "420px",
+        plotly::plotlyOutput("hourly_pm25_plot", height = "100%")
+      )
+        
+      
+    ),
       
 # ------------------------------------------------------------------------
 # SECTION 2: DAILY
@@ -76,7 +93,12 @@ ui <- bslib::page_navbar(
       aq_section_shell(
         id               = "daily",
         section_title    = "DAILY",
-        drawer_btn_label = "BUILD MONTHLY DEQ REPORT(S)",
+        drawer_btn_label = htmltools::tagList(
+          "FILTERS",
+          htmltools::span(class = "aq-pill-sep", "|"),
+          bsicons::bs_icon("download", size = "0.95rem"),
+          "DOWNLOADS"
+        ),
         drawer_title     = "REGULATORY SEASON",
         drawer_body      = htmltools::tagList(
           shiny::selectInput(
@@ -88,7 +110,7 @@ ui <- bslib::page_navbar(
           bslib::input_switch(
             "daily_all_months",
             label = "ALL MONTHS",
-            value = TRUE
+            value = FALSE
           ),
           shiny::checkboxGroupInput(
             "daily_months",
@@ -100,30 +122,38 @@ ui <- bslib::page_navbar(
               "January"  = "1",
               "February" = "2"
             ),
-            selected = c("10", "11", "12", "1", "2")
-          ),
-          htmltools::hr(),
-          bslib::input_switch(
-            "daily_include_qa",
-            label = "Include QA/QC in CSV download",
-            value = FALSE
-          ),
-          htmltools::p(
-            class = "small text-muted mt-2 mb-0",
-            "Daily weather summaries automatically included in downloads."
+            selected = default_reg_month()
           )
         ),
-        left_panel = reactable::reactableOutput("daily_table"),
-        kpi_row    = bslib::layout_columns(
+        download_menu    = htmltools::tagList(
+          bslib::input_switch(
+            "daily_include_qa",
+            label = "INCLUDE QA/QC INFO",
+            value = FALSE
+          ),
+
+          aq_download_item("download_daily_csv",   "RAW SUMMARY DATA .CSV"),
+          aq_download_item("download_deq_reports", "MONTHLY REPORTS .XLSX"),
+          htmltools::p(
+            class = "small text-muted mt-2 mb-0 px-1",
+            style = "font-size: 0.7rem;",
+            "Daily weather summaries are automatically included."
+          )
+        ),
+        left_panel       = reactable::reactableOutput("daily_table"),
+        kpi_row          = bslib::layout_columns(
           col_widths = c(6, 6),
+          gap        = "1.25rem",
           shiny::uiOutput("kpi_daily_9am"),
           shiny::uiOutput("kpi_daily_4pm")
         ),
-        chart_ui   = plotly::plotlyOutput("daily_24hr_plot", height = "340px"),
-        action_row = htmltools::tagList(
-          shiny::downloadButton("download_daily_csv",   "RAW DATA .CSV",     class = "aq-dl-btn"),
-          shiny::downloadButton("download_deq_reports", "MONTHLY REPORT(S)", class = "aq-dl-btn")
+        
+        chart_ui = bslib::card(
+          full_screen = TRUE,
+          height      = "420px",
+          plotly::plotlyOutput("daily_24hr_plot", height = "100%")
         )
+        
       )
     )
   ),
@@ -149,10 +179,4 @@ ui <- bslib::page_navbar(
       class = "btn-sm btn-outline-secondary"
     )
   )
-
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
-# CLOSE UI 
 )
-#------------------------------------------------------------------------------#

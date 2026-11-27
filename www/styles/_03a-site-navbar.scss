@@ -1,0 +1,132 @@
+/* Two-tier navbar shell */
+.navbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--aq-border-subtle);
+  padding: 0;
+}
+
+.navbar > .container-fluid {
+  max-width: var(--aq-max-width);
+  margin-inline: auto;
+  padding: 1.25rem var(--aq-page-pad-x) 0;
+  display: flex;
+  flex-wrap: wrap !important;
+  align-items: center;
+}
+
+/* Tier 1: Logo + Stacked Title (wraps intrinsically on narrow screens) */
+.navbar-brand {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0 0 1.25rem;
+}
+
+.aq-brand-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem var(--aq-brand-gap);
+}
+
+.aq-brand-logo {
+  height: var(--aq-logo-h);
+  width: auto;
+  display: block;
+}
+
+.aq-brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.aq-brand-kicker {
+  font-size: var(--aq-fs-kicker);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--aq-text);
+}
+
+.aq-brand-main {
+  font-size: var(--aq-fs-brand);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--aq-text);
+}
+
+/* Tier 2: Bold black divider + Nav tabs (always forced onto row 2) */
+.navbar .navbar-collapse {
+  flex: 1 0 100% !important;
+  width: 100%;
+  border-top: 4px solid var(--aq-text);
+  padding: 0.85rem 0 0.75rem;
+}
+
+.navbar-nav {
+  gap: clamp(0.75rem, 2.5vw, 2.25rem);
+  align-items: center;
+}
+
+.navbar-nav .nav-link {
+  position: relative;
+  padding: 0.25rem 0 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--aq-text-muted);
+  border: 0 !important;
+}
+
+/* Thin gray underline for inactive tabs */
+.navbar-nav .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #8c959f;
+  transition: height 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--aq-text);
+}
+
+/* Bold text + thick rounded blue underline for active tab */
+.navbar-nav .nav-link.active {
+  font-weight: 700;
+  color: var(--aq-text);
+}
+
+.navbar-nav .nav-link.active::after {
+  height: 4px;
+  background: var(--aq-accent-blue);
+  border-radius: 999px;
+}
+
+/* Structural exception: Bootstrap collapsed navbar (< 992px) */
+@media (max-width: 991.98px) {
+  .navbar > .container-fluid {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .navbar-brand {
+    padding-bottom: 0.75rem;
+  }
+
+  .navbar-toggler {
+    margin-bottom: 0.85rem;
+  }
+
+  .navbar-nav {
+    align-items: flex-start;
+    padding-top: 0.25rem;
+  }
+
+  .navbar-nav .nav-item {
+    width: 100%;
+  }
+}

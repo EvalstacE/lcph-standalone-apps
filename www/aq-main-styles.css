@@ -1,0 +1,206 @@
+:root {
+  --aq-max-width:    1440px;
+  --aq-page-pad-x:   clamp(1rem, 3vw, 2.5rem);
+  --aq-section-gap:  3rem;
+  --aq-card-pad:     1.75rem;
+  --aq-stack-gap:    1.5rem;
+  
+  --aq-banner-bg:    #010e1e;
+  --aq-banner-bg-lt: #f6f5f0;
+  --aq-menu-bg:      #f6f5f0;
+  --aq-menu-hover:   #e3e1d7;
+  --aq-header-bg:    #010e1e;
+  --aq-pill-bg:      #010e1e;
+  --aq-pill-hover:   #f6f5f0;
+  --aq-text:         #010e1e;
+  --aq-text-lt:      #ffffff;
+
+}
+
+
+/* Keep navbar edges aligned with the centered dashboard shell */
+.navbar > .container-fluid {
+  max-width: var(--aq-max-width);
+  margin-inline: auto;
+  padding-inline: var(--aq-page-pad-x);
+}
+
+/* Main centered page wrapper */
+.aq-page-wrap {
+  width: 100%;
+  max-width: var(--aq-max-width);
+  margin-inline: auto;
+  padding: 1.5rem var(--aq-page-pad-x) 3.5rem;
+}
+
+/* Generous separation between Hourly and Daily sections */
+.aq-section {
+  margin-bottom: var(--aq-section-gap) !important;
+}
+
+/* Slightly roomier section titles & blue action bars */
+.aq-section-banner {
+  padding: 0.95rem 1.25rem;
+}
+
+.aq-card-header {
+  padding: 0.6rem 1.25rem;
+}
+
+/* Breathing room inside each section's main card body */
+.aq-section-card > .card-body {
+  padding: var(--aq-card-pad);
+}
+
+/* Space between KPI row and chart card on the right */
+.aq-right-col {
+  gap: var(--aq-stack-gap) !important;
+}
+
+/* Extra cushion inside KPI & 9 AM / 4 PM window cards */
+.aq-kpi-card,
+.aq-window-card {
+  padding: 1.25rem !important;
+}
+
+/* Keep the date bar balanced above the first section */
+.aq-top-date-bar {
+  padding: 0.5rem 0 1.25rem;
+}
+
+/* Keep expanded bslib fullscreen cards & backdrop above all page chrome */
+#bslib-full-screen-overlay {
+  z-index: 1055 !important;
+}
+
+.bslib-card[data-full-screen="true"] {
+  z-index: 1060 !important;
+}
+
+/* Standalone centered section title bar */
+.aq-section-banner {
+  background: var(--aq-banner-bg);
+  color: var(--aq-text-lt);
+  padding: 0.75rem 1rem;
+  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+  border-radius: 6px 6px 0 0;
+}
+
+/* Section card + stacking context so dropdowns never clip behind tables/plots */
+.aq-section-card {
+  border-radius: 0 0 6px 6px;
+  overflow: visible !important;
+}
+
+.aq-section-card > .card-header {
+  position: relative;
+  z-index: 2;
+  overflow: visible !important;
+}
+
+
+/* header strip */
+.aq-card-header {
+  background: var(--aq-header-bg);
+  border-bottom: 0;
+  border-radius: 0 !important;
+  padding: 0.45rem 0.85rem;
+  align-items: stretch !important;
+}
+
+
+.aq-dl-dropdown {
+  display: flex;
+}
+
+
+/* Offcanvas & Downloads trigger pills */
+.aq-hdr-pill {
+  background: var(--aq-pill-bg);
+  color: var(--aq-text-lt);
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  height: 100%;
+}
+
+.aq-hdr-pill:hover,
+.aq-hdr-pill:focus,
+.aq-hdr-pill.show {
+  background: var(--aq-pill-hover);
+  color: var(--aq-text);
+}
+
+/* Downloads dropdown menu */
+.aq-dl-menu {
+  background: var(--aq-menu-bg);
+  min-width: 245px;
+  border-radius: 0 0 6px 6px;
+  margin-top: 0.25rem !important;
+  z-index: 1030;
+}
+
+.aq-dl-menu .shiny-input-container {
+  width: auto;
+  margin-bottom: 0.65rem;
+}
+
+.aq-dl-menu .form-check-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--aq-text);
+}
+
+.aq-dl-item {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--aq-text);
+}
+
+.aq-dl-item:hover {
+  background: var(--aq-menu-hover);
+  color: var(--aq-text);
+}
+
+
+
+/* Phones & narrow windows (< 768px) */
+@media (max-width: 767.98px) {
+  /* Stack logo above the two-line title */
+  .aq-brand-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .aq-brand-logo {
+    height: 44px;
+  }
+
+  .aq-brand-kicker {
+    font-size: 0.9rem;
+  }
+
+  .aq-brand-main {
+    font-size: 1.1rem;
+  }
+
+  /* Tighter card padding so tables & charts keep breathing room */
+  .aq-section-card > .card-body {
+    padding: 1rem;
+  }
+
+  /* Full-width filter/download trigger button */
+  .aq-hdr-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}

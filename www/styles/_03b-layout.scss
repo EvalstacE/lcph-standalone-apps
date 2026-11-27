@@ -1,0 +1,47 @@
+/* Main centered page wrapper */
+.aq-page-wrap {
+  width: 100%;
+  max-width: var(--aq-max-width);
+  margin-inline: auto;
+  padding: 1.5rem var(--aq-page-pad-x) 3.5rem;
+}
+
+/* Separation between Hourly and Daily sections */
+.aq-section {
+  margin-bottom: var(--aq-section-gap);
+}
+
+/* Section card container */
+.aq-section-card {
+  border: 0;
+  border-radius: 0 0 var(--aq-radius) var(--aq-radius);
+  box-shadow: 0 0.125rem 0.25rem rgba(1, 14, 30, 0.08);
+}
+
+.aq-section-card > .card-body {
+  padding: var(--aq-card-pad);
+}
+
+/* Right column stack (KPI row + chart card) */
+.aq-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aq-stack-gap);
+}
+
+/* Keep expanded bslib fullscreen cards & backdrop above all page chrome */
+#bslib-full-screen-overlay {
+  z-index: 1055 !important;
+}
+
+.bslib-card[data-full-screen="true"] {
+  z-index: 1060 !important;
+}
+
+/* Reusable helper: attach to any flex row you want to stack on mobile */
+@media (max-width: 991.98px) {
+  .aq-stack-mobile {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+}

@@ -1,0 +1,202 @@
+/* Action header bar (Offcanvas trigger) */
+.aq-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+  background: var(--aq-header-bg);
+  border-bottom: 0;
+  border-radius: 0 !important;
+  padding: 0.6rem 1.25rem;
+}
+
+/* Offcanvas trigger pill */
+.aq-hdr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;                 /* space between leading sliders icon & "FILTERS" */
+  height: 100%;
+  background: var(--aq-pill-bg);
+  color: var(--aq-text-lt);
+  border: 1px solid var(--aq-pill-border);
+  border-radius: var(--aq-radius);
+  padding: 0.65rem 1.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+  text-align: left;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.aq-hdr-pill-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;                 /* space after "|" and after the download icon */
+  word-spacing: 1rem;        /* space between "FILTERS" and "|" */
+}
+
+.aq-hdr-pill:hover,
+.aq-hdr-pill:focus-visible,
+.aq-hdr-pill.show {
+  background: var(--aq-pill-hover);
+  color: var(--aq-text);
+  border-color: var(--aq-pill-hover);
+}
+
+.aq-pill-sep {
+  opacity: 0.45;
+  margin-inline: 0.2rem;
+}
+
+/* Offcanvas drawer shell */
+.aq-offcanvas {
+  --bs-offcanvas-width: min(390px, 100vw);
+}
+
+.aq-offcanvas-header {
+  padding: 2rem 2rem 0.5rem;
+  border-bottom: 0;
+}
+
+.aq-offcanvas-title {
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aq-text);
+  margin: 0;
+}
+
+.aq-offcanvas-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  padding: 1.5rem 2rem 2.5rem;
+}
+
+/* Shared FILTERS & DOWNLOADS section headers */
+.aq-drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.aq-drawer-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #e5e7eb;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aq-text);
+}
+
+/* Date range / season filter labels */
+.aq-drawer-filters .control-label,
+.aq-drawer-filters label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--aq-text);
+  margin-bottom: 0.5rem;
+}
+
+/* Shaded Downloads container (sits cleanly under the underlined heading) */
+.aq-drawer-downloads {
+  background: #f8f9fa;       /* swap to var(--aq-menu-bg) for warm beige */
+  border-radius: 4px;
+  padding: 1.5rem 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.aq-drawer-downloads .shiny-input-container {
+  width: auto;
+  margin-bottom: 1rem;
+}
+
+.aq-drawer-downloads .form-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.aq-drawer-downloads .form-check-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--aq-text);
+}
+
+/* Bold underlined download links inside the shaded box */
+.aq-dl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.25rem 0;
+  background: transparent;
+  border: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aq-text);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.aq-dl-item span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aq-dl-item:hover {
+  opacity: 0.65;
+  color: var(--aq-text);
+}
+
+/* Equal-height utility for stacked buttons/links */
+.aq-btn-stack {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 0.5rem;
+}
+
+.aq-btn-stack > .btn,
+.aq-btn-stack > .aq-dl-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Hourly KPI Cards & Daily 9 AM / 4 PM Window Cards */
+.aq-kpi-card {
+  padding: 1.25rem;
+  border-radius: var(--aq-radius);
+}
+
+.aq-window-card {
+  padding: 1.25rem;
+  border-radius: var(--aq-radius);
+  background: var(--aq-surface-muted);
+}
+
+.aq-window-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+}
+
+.aq-window-cell {
+  background: #ffffff;
+  border: 1px solid var(--aq-border-subtle);
+  border-radius: 4px;
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+}
