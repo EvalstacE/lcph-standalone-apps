@@ -1,214 +1,154 @@
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
-ui <- page_navbar(
+ui <- bslib::page_navbar(
   id       = "main_nav",
-  title    = "Helena PM2.5 Air Quality",
-  fillable = TRUE,
-  header   = tags$head(
-    tags$link(rel = "stylesheet", type = "text/css", href = "table-styles.css"),
-    tags$link(rel = "stylesheet", type = "text/css", href = "offcanvas-styles.css")
-  ),
-  theme    = bs_theme(
-    version = 5,
-    bg      = "#fffef9",
-    fg      = "#1f2933",
-    primary = "#044795",
-    info    = "#daf0f5"
-  ) %>% 
-    bs_add_rules(sass::sass_file("www/table-styles.css")) %>%
-    bs_add_rules(sass::sass_file("www/offcanvas-styles.css")),
-
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#  
-#--- Landing page: daily and hourly summaries ---------------------------------#
-#
-
-nav_panel(
-  title = "Daily and Hourly PM2.5 Data",
-  value = "pm25_tab",
-  icon  = bs_icon("table", title = "Daily PM2.5 table"),
+  title    = "Helena Air Quality Monitor",
+  theme    = bslib::bs_theme(version = 5),
+  fillable = FALSE,
   
-  offcanvas(
-    title     = "Filters",
-    id        = "aq_filters",
-    width     = 280,
-    scroll    = TRUE,
-    placement = "left",
+  # Shared structural CSS across tabs
+  header = htmltools::tags$head(
+    htmltools::tags$style(htmltools::HTML("
+      .aq-section-bar      { background: #f2f2f2; border-radius: 4px; overflow: hidden; }
+      .aq-drawer-btn       { background: #144d8c; color: #fff; border-radius: 0; font-size: 0.8rem;
+                             font-weight: 600; letter-spacing: 0.03em; padding: 0.65rem 1rem; }
+      .aq-drawer-btn:hover { background: #0f3c6e; color: #fff; }
+      .aq-section-title    { letter-spacing: 0.08em; padding-right: 140px; }
+      .aq-dl-btn           { background: #144d8c; color: #fff; border: none; font-size: 0.8rem;
+                             font-weight: 600; letter-spacing: 0.03em; }
+      .aq-dl-btn:hover     { background: #0f3c6e; color: #fff; }
+    "))
+  ),
+  
+  # ============================================================================
+  # TAB 1: AIR QUALITY MONITOR (HOURLY + DAILY MIRRORED SECTIONS)
+  # ============================================================================
+  bslib::nav_panel(
+    title = "Air Quality Monitor",
+    value = "aq_monitor",
     
-    div(
-      class = "aq-offcanvas-stack",
+    htmltools::div(
+      class = "container-fluid px-3 pb-4",
       
-      dateRangeInput(
-        "date_range",
-        "Date Range",
-        start = default_start,
-        end   = max_avail,
-        min   = min_avail,
-        max   = max_avail
+      # Top status bar: TODAY: NOV 27 | LAST RECORDED: 9 AM
+      htmltools::div(
+        class = "text-center py-3 fs-5 fw-semibold text-uppercase",
+        shiny::uiOutput("top_status_bar", inline = TRUE)
       ),
       
-      actionButton(
-        "refresh_btn",
-        "Refresh Data",
-        icon  = bs_icon("arrow-clockwise", title = "Refresh air quality data"),
-        class = "btn-outline-primary btn-sm w-100"
-      ),
-    
-    accordion(
-      open = TRUE,
-      accordion_panel(
-        title = "Show/Hide Fields",
-        icon  = bs_icon("layout-three-columns"),
-        div(
-          class = "d-flex gap-3 mb-2 small",
-          actionLink("daily_cols_default", "Reset defaults"),
-          actionLink("daily_cols_all",     "Select all")
-        ),
-        
-        input_switch(
-          id    = "show_weather",
-          label = "Include weather data",
-          value = TRUE
-        ),
-        
-        input_switch(
-          id    = "show_QA",
-          label = "QA/QC Notes",
-          value = FALSE
-        ),
-        
-        conditionalPanel(
-          condition = "input.show_QA",
-          tags$small(
-            class = "text-muted d-block mb-2",
-            style = "font-size: 0.74rem; line-height: 1.25; margin-top: -6px;",
-            "Click the arrow on flagged rows to inspect QA details."
+# ------------------------------------------------------------------------
+# SECTION 1: HOURLY
+# ------------------------------------------------------------------------
+      aq_section_shell(
+        id               = "hourly",
+        section_title    = "HOURLY",
+        drawer_btn_label = "CHANGE DATE RANGE",
+        drawer_title     = "HOURLY PM2.5",
+        drawer_body      = htmltools::tagList(
+          shiny::dateRangeInput(
+            "hourly_date_range",
+            label = "DATE RANGE",
+            start = lubridate::today("America/Denver") - lubridate::days(2),
+            end   = lubridate::today("America/Denver")
+          ),
+          htmltools::hr(),
+          bslib::input_switch(
+            "hourly_include_qa",
+            label = "Include QA/QC in CSV download",
+            value = FALSE
           )
         ),
-        
-        tags$hr(class = "my-2"),
-        
-        checkboxGroupInput(
-          inputId  = "daily_cols",
-          label    = NULL,
-          choices  = DAILY_COL_CHOICES,
-          selected = DAILY_COL_DEFAULT
+        left_panel = reactable::reactableOutput("hourly_table"),
+        kpi_row    = bslib::layout_columns(
+          col_widths = c(6, 6),
+          shiny::uiOutput("kpi_latest_pm25"),
+          shiny::uiOutput("kpi_rolling_8hr")
+        ),
+        chart_ui   = plotly::plotlyOutput("hourly_pm25_plot", height = "340px"),
+        action_row = shiny::downloadButton(
+          "download_hourly_csv",
+          label = "HOURLY DATA .CSV",
+          class = "aq-dl-btn"
+        )
+      ),
+      
+# ------------------------------------------------------------------------
+# SECTION 2: DAILY
+# ------------------------------------------------------------------------
+      aq_section_shell(
+        id               = "daily",
+        section_title    = "DAILY",
+        drawer_btn_label = "BUILD MONTHLY DEQ REPORT(S)",
+        drawer_title     = "REGULATORY SEASON",
+        drawer_body      = htmltools::tagList(
+          shiny::selectInput(
+            "daily_season",
+            label   = "REGULATORY SEASON:",
+            choices = c("2026 - 2027", "2025 - 2026")
+          ),
+          htmltools::hr(),
+          bslib::input_switch(
+            "daily_all_months",
+            label = "ALL MONTHS",
+            value = TRUE
+          ),
+          shiny::checkboxGroupInput(
+            "daily_months",
+            label    = NULL,
+            choices  = c(
+              "October"  = "10",
+              "November" = "11",
+              "December" = "12",
+              "January"  = "1",
+              "February" = "2"
+            ),
+            selected = c("10", "11", "12", "1", "2")
+          ),
+          htmltools::hr(),
+          bslib::input_switch(
+            "daily_include_qa",
+            label = "Include QA/QC in CSV download",
+            value = FALSE
+          ),
+          htmltools::p(
+            class = "small text-muted mt-2 mb-0",
+            "Daily weather summaries automatically included in downloads."
+          )
+        ),
+        left_panel = reactable::reactableOutput("daily_table"),
+        kpi_row    = bslib::layout_columns(
+          col_widths = c(6, 6),
+          shiny::uiOutput("kpi_daily_9am"),
+          shiny::uiOutput("kpi_daily_4pm")
+        ),
+        chart_ui   = plotly::plotlyOutput("daily_24hr_plot", height = "340px"),
+        action_row = htmltools::tagList(
+          shiny::downloadButton("download_daily_csv",   "RAW DATA .CSV",     class = "aq-dl-btn"),
+          shiny::downloadButton("download_deq_reports", "MONTHLY REPORT(S)", class = "aq-dl-btn")
         )
       )
-    ),
-    
-
-    
-    tags$hr(),
-    tags$h5("Downloads"),
-    
-    checkboxInput(
-      inputId = "apply_filters",
-      label   = tags$small("Apply filters"),
-      value   = FALSE,
-      width = 150
-    ),
-    
-    downloadButton(
-      "download_daily",
-      "Daily Summary .CSV",
-      class = "btn-primary btn-sm w-100"
-    ),
-    
-    downloadButton(
-      "download_hourly",
-      "Hourly .CSV",
-      class = "btn-primary btn-sm w-100"
-    ),
-      
-      tags$div(
-        class = "small text-muted mt-3",
-        textOutput("last_fetched_txt")
-      )
-#------------------------------------------------------------------------------#   
-# Sidebar: END
-# 
-
-)),
-
-#------------------------------------------------------------------------------#
-# - Main Panel: START 
-#------------------------------------------------------------------------------#    
-# -- Value boxes
-# 
-
-layout_column_wrap(
-  width = 1 / 3,
-  fill  = FALSE,
-  style = "margin-top: 3rem; alignment: center",
-  uiOutput("vb_last_pm25_box", fill = TRUE),
-  uiOutput("vb_roll8_box",     fill = TRUE)
-),
-
-#------------------------------------------------------------------------------#      
-# -- Main Panel: Tabbed Cards for Tables
-
-navset_card_tab(
-  
-  nav_item(
-    actionButton(
-      inputId = "open_filters",
-      label   = tagList(bs_icon("sliders"), "Filters"),
-      class   = "btn btn-primary btn-sm aq-header-filter-btn"
     )
   ),
   
-  nav_panel(title = "Daily Summary",
-    card(
-      full_screen = TRUE,
-      card_body(
-        padding = 0,
-        reactableOutput("aq_table", height = "100%")
-      )
-    )
-  ),
-  
-  nav_panel(title = "Hourly Data",
-            
-      layout_column_wrap(
-        width = 1/2,
-        
-        reactableOutput("aq_live_table", height = "100%"),
-        plotlyOutput("hourly_pm25_plot", height = "100%")
-
-      )
-    )
-  )
-
-#------------------------------------------------------------------------------#   
-# Sidebar Layout: END
-# 
-),
-
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
-#------------------------------------------------------------------------------#
-#--- Second page: Montana DEQ Today's Air Dashboard
-#
-
-nav_panel(
+  # ============================================================================
+  # TAB 2: MONTANA DEQ TODAY'S AIR (LAZY-LOADED IFRAME)
+  # ============================================================================
+  bslib::nav_panel(
     title = "DEQ Today's Air",
     value = "deq_dash",
-    icon  = bs_icon("map", title = "DEQ Today's Air"),
-
-        tags$a(
-          href   = DEQ_DASH_URL,
-          target = "_blank",
-          rel    = "noopener noreferrer",
-          class  = "btn btn-outline-primary btn-sm",
-          bs_icon("box-arrow-up-right", title = "Open in new tab"),
-          " Open in New Tab"
-        ),
-
-        uiOutput("deq_iframe", fill = TRUE)
-)
-
-
+    shiny::uiOutput("deq_iframe")
+  ),
+  
+  # ============================================================================
+  # RIGHT-ALIGNED NAVBAR REFRESH BUTTON
+  # ============================================================================
+  bslib::nav_spacer(),
+  bslib::nav_item(
+    shiny::actionButton(
+      "refresh_btn",
+      label = "Refresh Data",
+      icon  = bsicons::bs_icon("arrow-clockwise"),
+      class = "btn-sm btn-outline-secondary"
+    )
+  )
 
 #------------------------------------------------------------------------------#
 #------------------------------------------------------------------------------#

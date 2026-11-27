@@ -1,4 +1,11 @@
-#' Build Interactive Hourly PM2.5 Plotly Chart (2024 EPA Breakpoints)
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#
+# HOURLY LINE PLOTLY
+#
+#------------------------------------------------------------------------------#
 #'
 #' @param df Hourly tibble from `EpivalE::aq_get_deq_pm25()` (e.g., `aq_live()`
 #'   or `aq_combined()` filtered to the selected date range).
@@ -8,6 +15,10 @@
 #' @param title,subtitle Optional chart title and muted subtitle.
 #' @param theme An `"epi_plot_theme"` object from [EpivalE::epi_plot_theme()].
 #' @return A `plotly` htmlwidget.
+
+
+
+
 build_hourly_plotly <- function(
     df,
     y_max            = NULL,
@@ -17,8 +28,9 @@ build_hourly_plotly <- function(
     theme            = EpivalE::epi_plot_theme()
 ) {
   stopifnot(is.data.frame(df), inherits(theme, "epi_plot_theme"))
-  
-  # Pull colors from local PM25_CAT_PALETTE (defined in R/table_helpers.R)
+
+#------------------------------------------------------------------------------#
+# Pull colors from local PM25_CAT_PALETTE (defined in R/table_helpers.R)
   pal_keys <- c("Good", "Moderate", "USG", "Unhealthy", "Very Unhealthy", "Hazardous")
   pal_cols <- pm25_cat_colors(pal_keys)
   bg_map   <- stats::setNames(pal_cols$bg, pal_keys)
@@ -32,9 +44,11 @@ build_hourly_plotly <- function(
     "Very Unhealthy" = "Very Unhealthy",
     "Hazardous"      = "Hazardous"
   )
+
+#------------------------------------------------------------------------------#
+# Ensure required columns exist and align to 1-decimal EPA truncation
   
-  # Ensure required columns exist and align to 1-decimal EPA truncation
-  plot_data <- df %>%
+plot_data <- df %>%
     dplyr::arrange(.data$date_end_mt) %>%
     dplyr::mutate(
       pm25_1dp = dplyr::if_else(
@@ -51,7 +65,9 @@ build_hourly_plotly <- function(
       } else {
         as.character(EpivalE::aq_pm25_category(.data$pm25_1dp, short_usg = TRUE))
       },
-      # Local wall-clock string stops Plotly.js from shifting MT timestamps to UTC
+
+# stops plotly.js from shifting MT times to UTC
+
       x_mt           = format(.data$date_end_mt, "%Y-%m-%d %H:%M:%S"),
       datetime_label = paste0(.data$date_txt, " | <b>", .data$hr_txt, "</b>"),
       qa_line        = if (all(c("qa_flag", "qa_reason") %in% names(.))) {
@@ -74,7 +90,8 @@ build_hourly_plotly <- function(
       }
     )
   
-  # Dynamic y-axis ceiling (defaults to at least Moderate/USG boundary so winter data breathes)
+#------------------------------------------------------------------------------#
+# Dynamic y-axis ceiling 
   peak <- suppressWarnings(max(plot_data$pm25_1dp, na.rm = TRUE))
   if (!is.finite(peak)) peak <- 0
   
@@ -89,8 +106,11 @@ build_hourly_plotly <- function(
       TRUE        ~ ceiling(peak / 25) * 25 + 25
     )
   }
-  
-  # 2024 EPA PM2.5 background bands (extended through Hazardous)
+
+
+#------------------------------------------------------------------------------#  
+# EPA PM2.5 background bands
+
   band_defs <- tibble::tribble(
     ~key,             ~y0,    ~y1,
     "Good",             0.0,    9.05,
@@ -119,7 +139,10 @@ build_hourly_plotly <- function(
     )
   })
   
-  # Breakpoint ticks + inside-left threshold labels (only render visible bands)
+  
+#------------------------------------------------------------------------------#
+# Breakpoint ticks + inside-left threshold labels
+  
   break_defs <- tibble::tribble(
     ~val,   ~tick_lbl,          ~txt,    ~key,
     9.1,  "Moderate",         "9.1",   "Moderate",
@@ -142,64 +165,97 @@ build_hourly_plotly <- function(
       yanchor   = "bottom",
       font      = list(size = theme$base_size - 2, color = fg_map[[break_defs$key[i]]])
     )
-  })
+    
+})
+
+
+#------------------------------------------------------------------------------# 
+#------------------------------------------------------------------------------#   
+# Dynamic line width based on selected time span length
+span_days <- if (nrow(plot_data) > 1L) {
+  as.numeric(difftime(
+    max(plot_data$date_end_mt, na.rm = TRUE),
+    min(plot_data$date_end_mt, na.rm = TRUE),
+    units = "days"
+  ))
+} else {
+  0
+}
+if (!is.finite(span_days)) span_days <- 0
+
+line_w <- dplyr::case_when(
+  span_days <= 3  ~ 2.5,
+  span_days <= 7  ~ 2.0,
+  span_days <= 14 ~ 1.6,
+  span_days <= 31 ~ 1.25,
+  span_days <= 90 ~ 1.0,
+  TRUE            ~ 0.75
+) 
+
+#------------------------------------------------------------------------------# 
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#  
+# Base line trace
+# 
+
+p <- plotly::plot_ly() %>%
+  plotly::add_trace(
+    data        = plot_data,
+    x           = ~x_mt,
+    y           = ~pm25_1dp,
+    type        = "scatter",
+    mode        = "lines",
+    connectgaps = FALSE,
+    line        = list(color = theme$text_color, width = line_w),
+    showlegend  = FALSE,
+    hoverinfo   = "skip"
+  )
+
+#------------------------------------------------------------------------------#    
+# Invisible hover targets (no visible markers + EPA-colored tooltips)
+
+for (cat_k in pal_keys) {
+  sub_df <- plot_data %>%
+    dplyr::filter(!is.na(.data$pm25_1dp), .data$cat_key == cat_k)
   
-  # Base line trace (keeps NA gaps broken; skips hover so category markers own tooltips)
-  p <- plotly::plot_ly() %>%
+  if (nrow(sub_df) == 0L) next
+  
+  p <- p %>%
     plotly::add_trace(
-      data        = plot_data,
-      x           = ~x_mt,
-      y           = ~pm25_1dp,
-      type        = "scatter",
-      mode        = "lines",
-      connectgaps = FALSE,
-      line        = list(color = theme$text_color, width = 1.75),
-      showlegend  = FALSE,
-      hoverinfo   = "skip"
+      x = sub_df$x_mt,
+      y = sub_df$pm25_1dp,
+      type = "scatter",
+      mode = "markers",
+      marker = list(
+        size    = 10,
+        color   = bg_map[[cat_k]],
+        opacity = 0
+      ),
+      text = paste0(
+        "<b>", hover_titles[[cat_k]], "</b><br>",
+        sub_df$datetime_label, "<br>",
+        "PM2.5: <b>", sprintf("%.1f", sub_df$pm25_1dp), "</b>",
+        sub_df$aqi_line,
+        sub_df$qa_line
+      ),
+      hoverinfo = "text",
+      hoverlabel = list(
+        bgcolor     = bg_map[[cat_k]],
+        bordercolor = theme$text_color,
+        font        = list(
+          family = theme$font_family,
+          size   = theme$base_size - 1,
+          color  = fg_map[[cat_k]]
+        )
+      ),
+      showlegend = FALSE
     )
-  
-  # Category marker traces (Good stays invisible on the line but still responds on hover)
-  for (cat_k in pal_keys) {
-    sub_df <- plot_data %>%
-      dplyr::filter(!is.na(.data$pm25_1dp), .data$cat_key == cat_k)
-    
-    if (nrow(sub_df) == 0L) next
-    
-    p <- p %>%
-      plotly::add_trace(
-        x = sub_df$x_mt,
-        y = sub_df$pm25_1dp,
-        type = "scatter",
-        mode = "markers",
-        marker = list(
-          size    = 8,
-          color   = bg_map[[cat_k]],
-          line    = list(color = theme$text_color, width = 0.75),
-          opacity = if (cat_k == "Good") 0 else 1
-        ),
-        text = paste0(
-          "<b>", hover_titles[[cat_k]], "</b><br>",
-          sub_df$datetime_label, "<br>",
-          "PM2.5: ", "<b>", sprintf("%.1f", sub_df$pm25_1dp), "</b>",
-          sub_df$aqi_line,
-          sub_df$qa_line
-        ),
-        hoverinfo = "text",
-        hoverlabel = list(
-          bgcolor     = bg_map[[cat_k]],
-          bordercolor = theme$text_color,
-          font        = list(
-            family = theme$font_family,
-            size   = theme$base_size - 1,
-            color  = fg_map[[cat_k]]
-          )
-        ),
-        showlegend = FALSE
-      )
-  }
-  
-  # Apply shared EpivalE theme, then layer EPA-specific ticks & background bands
-  p %>%
+}
+
+#------------------------------------------------------------------------------#    
+# Apply shared EpivalE theme
+
+p %>%
     EpivalE::epi_apply_plotly_theme(
       theme            = theme,
       title            = title,
@@ -223,4 +279,39 @@ build_hourly_plotly <- function(
       annotations = annotations,
       shapes      = shapes
     )
+}
+
+
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#
+# DAILY AVERAGE BAR PLOTLY 
+#
+#------------------------------------------------------------------------------#
+
+
+build_daily_bar_plotly <- function(df, subtitle_txt = NULL, theme = EpivalE::epi_plot_theme()) {
+  bar_theme <- theme
+  bar_theme$palette <- "#1f2933" 
+  
+  EpivalE::epi_plot_series(
+    data         = df,
+    x            = "date_clean",
+    y            = "avg_24hr",
+    trace        = "bar",
+    ref_y        = 35.0,
+    ref_label    = "EPA Level (35.0 \u00b5g/m\u00b3)",
+    ref_color    = "#c44536",
+    value_format = "rate",
+    digits       = 1,
+    unit         = "\u00b5g/m\u00b3",
+    title        = "24-HR PM2.5 AVERAGES",
+    subtitle     = subtitle_txt,
+    x_title      = "",
+    y_title      = "PM2.5 (\u00b5g/m\u00b3)",
+    theme        = bar_theme
+  )
 }

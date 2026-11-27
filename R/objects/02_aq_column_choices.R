@@ -11,8 +11,22 @@ DAILY_COL_CHOICES <- c(
   "REG2 Channel Hrs" = "instrument_hrs_REG2"
 )
 
+
+
+
+
+
+
+
 DAILY_COL_DEFAULT <- c("avg_9AM4hr", "avg_9AM8hr", "avg_4PM4hr", "avg_4PM8hr", "avg_24hr")
 
 # Bundled switches
 WX_COLS <- c("wx_temp_max", "wx_rh_mean", "wx_wind_max", "wx_snowfall", "wx_precip")
 QA_COLS <- c("qa_status")
+
+
+
+
+
+
+
