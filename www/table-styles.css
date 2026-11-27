@@ -1,0 +1,56 @@
+/* Compact reactable typography & vertical-header option */
+.aq-table .rt-th {
+  align-items: flex-end; /* Bottom-aligns wrapped and rotated headers cleanly */
+}
+
+/* Rotate ONLY narrow numeric headers when vertical_headers = TRUE */
+.aq-rot-headers .rot-col .rt-text-content {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  max-height: 98px;
+  padding: 2px 0;
+  line-height: 1.1;
+}
+
+.aq-rot-headers .rot-col .rt-sort-header {
+  flex-direction: column;
+  align-items: center;
+  gap: 0px;
+}
+
+/* Opaque highlight for today's hourly block (keeps sticky columns solid) */
+.aq-table .rt-tr.aq-today-row,
+.aq-table .rt-tr.aq-today-row .rt-td {
+  background-color: rgba(31, 41, 51, 0.02) !important;
+}
+
+/* Translucent hover wash layered on top of the opaque fill */
+.aq-table .rt-tr.aq-today-row:hover .rt-td {
+  box-shadow: inset 0 0 0 9999px rgba(31, 41, 51, 0.06);
+}
+
+/* Outside left & right frame around today's rows */
+.aq-table .rt-tr.aq-today-row .rt-td:first-child {
+  border-left: 0.5px solid #e6e5e1 !important;
+}
+
+.aq-table .rt-tr.aq-today-row .rt-td:last-child {
+  border-right: 3px solid #e6e5e1 !important;
+}
+
+/* Crisp top edge on today's newest row */
+.aq-table .rt-tr.aq-today-first .rt-td {
+  border-top: 0.5px solid #e6e5e1 !important;
+}
+
+/* Thick horizontal separator between today's earliest hour and yesterday's last hour */
+.aq-table .rt-tr.aq-today-last .rt-td {
+  border-bottom: 0.5px solid #e6e5e1 !important;
+}
+
+
+/* Thick vertical separator on the left edge of the Weather column group */
+.aq-table .wx-divider {
+  border-left: 3px solid #1f2933 !important;
+}

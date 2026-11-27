@@ -1,0 +1,46 @@
+/*----------------------------------------------------------------------------*/
+/* Offcanvas vertical stack: even spacing, no squished inputs, no x-overflow  */
+/*----------------------------------------------------------------------------*/
+.aq-offcanvas-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.aq-offcanvas-stack > * {
+  flex-shrink: 0;
+  width: 100%;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Override Shiny's default 300px input width so controls fit cleanly in 280px */
+.aq-offcanvas-stack .shiny-input-container {
+  width: 100% !important;
+}
+
+.aq-offcanvas-stack > hr {
+  margin: 0.25rem 0 !important;
+  opacity: 0.2;
+}
+
+/* Keep the "Downloads" heading tucked closely above the CSV buttons */
+.aq-offcanvas-stack > h5 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: -0.35rem !important;
+}
+
+
+
+.aq-header-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 0.65rem;
+  margin-bottom: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
